@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">T-Roc Mirror</string>
+    <string name="touch_label">T-Roc Mirror – comandi touch</string>
+    <string name="touch_description">Permette di comandare il telefono toccando il display dell\'auto mentre T-Roc Mirror è attivo. Simula solo tocchi e trascinamenti, non legge i contenuti dello schermo.</string>
 </resources>

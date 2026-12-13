@@ -20,9 +20,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - run: gradle :app:assembleDebug --no-daemon --stacktrace
+      - run: gradle :app:assembleDebug :tablet:assembleDebug --no-daemon --stacktrace
+      - name: Rinomina gli APK
+        run: |
+          mkdir out
+          cp app/build/outputs/apk/debug/app-debug.apk out/TRocMirror-telefono.apk
+          cp tablet/build/outputs/apk/debug/tablet-debug.apk out/TRocMirror-tablet.apk
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
           name: T-Roc Mirror (build ${{ github.run_number }})
-          files: app/build/outputs/apk/debug/app-debug.apk
+          files: |
+            out/TRocMirror-telefono.apk
+            out/TRocMirror-tablet.apk
