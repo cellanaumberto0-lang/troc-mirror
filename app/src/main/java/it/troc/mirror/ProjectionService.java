@@ -87,7 +87,7 @@ public class ProjectionService extends Service {
         PendingIntent open = PendingIntent.getActivity(this, 0,
                 new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, CHANNEL)
-                .setSmallIcon(android.R.drawable.ic_menu_view)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle("T-Roc Mirror attivo")
                 .setContentText("Lo schermo viene mostrato sull'auto")
                 .setContentIntent(open)

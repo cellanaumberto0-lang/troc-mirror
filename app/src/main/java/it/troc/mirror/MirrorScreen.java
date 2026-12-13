@@ -16,13 +16,13 @@ import androidx.core.graphics.drawable.IconCompat;
 import androidx.lifecycle.Lifecycle;
 import androidx.lifecycle.LifecycleEventObserver;
 
-/** Schermata in auto: come app "navigazione" riceve una superficie libera su cui disegnare. */
+/** Schermata principale in auto: lo schermo del telefono più i pulsanti di comando. */
 public class MirrorScreen extends Screen {
-    private static final long SCROLL_DELAY_MS = 90;
+    private static final long SWIPE_DELAY_MS = 90;
 
     private final Runnable stateListener = this::invalidate;
-    private float scrollX, scrollY;
-    private final Runnable flushScroll = this::flushScroll;
+    private float swipeX, swipeY;
+    private final Runnable flushSwipe = this::flushSwipe;
 
     MirrorScreen(@NonNull CarContext ctx) {
         super(ctx);
@@ -31,7 +31,7 @@ public class MirrorScreen extends Screen {
         getLifecycle().addObserver((LifecycleEventObserver) (owner, event) -> {
             if (event == Lifecycle.Event.ON_DESTROY) {
                 MirrorState.removeListener(stateListener);
-                MirrorState.MAIN.removeCallbacks(flushScroll);
+                MirrorState.MAIN.removeCallbacks(flushSwipe);
             }
         });
 
@@ -59,23 +59,29 @@ public class MirrorScreen extends Screen {
 
             @Override
             public void onScroll(float distanceX, float distanceY) {
+                if (MirrorState.pan(distanceX, distanceY)) return; // zoom attivo: sposta la vista
                 // Android Auto manda tanti piccoli spostamenti: li uniamo in un unico gesto.
-                scrollX += distanceX;
-                scrollY += distanceY;
-                MirrorState.MAIN.removeCallbacks(flushScroll);
-                MirrorState.MAIN.postDelayed(flushScroll, SCROLL_DELAY_MS);
+                swipeX += distanceX;
+                swipeY += distanceY;
+                MirrorState.MAIN.removeCallbacks(flushSwipe);
+                MirrorState.MAIN.postDelayed(flushSwipe, SWIPE_DELAY_MS);
+            }
+
+            @Override
+            public void onScale(float focusX, float focusY, float scaleFactor) {
+                MirrorState.scale(focusX, focusY, scaleFactor);
             }
         });
 
         if (!MirrorState.isRunning()) MirrorState.requestStartFromCar();
     }
 
-    private void flushScroll() {
-        float dx = scrollX, dy = scrollY;
-        scrollX = 0;
-        scrollY = 0;
+    private void flushSwipe() {
+        float dx = swipeX, dy = swipeY;
+        swipeX = 0;
+        swipeY = 0;
         if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
-        toast(MirrorState.scroll(dx, dy));
+        toast(MirrorState.swipe(dx, dy));
     }
 
     private void startFromCar() {
@@ -98,20 +104,42 @@ public class MirrorScreen extends Screen {
     @NonNull
     @Override
     public Template onGetTemplate() {
+        boolean running = MirrorState.isRunning();
+
+        // Barra in alto: avvio o app, indietro, home, impostazioni.
         ActionStrip.Builder strip = new ActionStrip.Builder();
-        if (!MirrorState.isRunning()) {
+        if (running) {
+            strip.addAction(iconAction(R.drawable.ic_apps,
+                    () -> getScreenManager().push(new AppsScreen(getCarContext()))));
+        } else {
             strip.addAction(iconAction(R.drawable.ic_play, this::startFromCar));
         }
         strip.addAction(iconAction(R.drawable.ic_back, () -> toast(MirrorState.back())));
         strip.addAction(iconAction(R.drawable.ic_home, () -> toast(MirrorState.home())));
-        strip.addAction(iconAction(R.drawable.ic_fit, () -> toast(
-                MirrorState.toggleFill() ? "Riempi schermo" : "Adatta allo schermo")));
+        strip.addAction(iconAction(R.drawable.ic_settings,
+                () -> getScreenManager().push(new MenuScreen(getCarContext()))));
 
-        ActionStrip mapStrip = new ActionStrip.Builder().addAction(Action.PAN).build();
+        // Barra laterale: sposta/zoom, app recenti, notifiche (o annulla zoom), tocco lungo.
+        ActionStrip.Builder side = new ActionStrip.Builder().addAction(Action.PAN);
+        side.addAction(iconAction(R.drawable.ic_recents, () -> toast(MirrorState.recents())));
+        if (MirrorState.isZoomed()) {
+            side.addAction(iconAction(R.drawable.ic_zoom_out, () -> {
+                MirrorState.resetZoom();
+                toast("Zoom annullato");
+            }));
+        } else {
+            side.addAction(iconAction(R.drawable.ic_notifications,
+                    () -> toast(MirrorState.notifications())));
+        }
+        side.addAction(iconAction(
+                MirrorState.isLongPressNext() ? R.drawable.ic_long_press_on : R.drawable.ic_long_press,
+                () -> toast(MirrorState.toggleLongPress()
+                        ? "Il prossimo tocco sarà una pressione lunga"
+                        : "Pressione lunga annullata")));
 
         return new NavigationTemplate.Builder()
                 .setActionStrip(strip.build())
-                .setMapActionStrip(mapStrip)
+                .setMapActionStrip(side.build())
                 .setPanModeListener(isInPanMode -> { })
                 .build();
     }

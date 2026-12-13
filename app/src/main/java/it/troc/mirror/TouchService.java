@@ -30,10 +30,11 @@ public class TouchService extends AccessibilityService {
         super.onDestroy();
     }
 
-    void tap(float x, float y) {
+    /** Tocco (breve) o pressione lunga nel punto indicato. */
+    void press(float x, float y, long durationMs) {
         Path p = new Path();
         p.moveTo(x, y);
-        dispatch(p, 60);
+        dispatch(p, durationMs);
     }
 
     void swipe(float x1, float y1, float x2, float y2) {
