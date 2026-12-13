@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lo scontrino del tuo anno</title>
+<meta name="claude:search" content="Generatore di scontrini ironici: rispondi a poche domande sul tuo anno (caffè, ore al telefono, serie TV, diete rimandate) e ottieni uno scontrino da cassa con il conto del tuo anno, da salvare come immagine e condividere. Somiglia a un riepilogo di fine anno in stile Wrapped, stampato su carta termica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#c8102e,#5c0716);--ink:#fff;--paper:#fbfaf5;--pink:light-dark(#ffd1d8,#ff9fb0);--card:light-dark(#a50d26,#3f0410)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:auto}
+h1{font:clamp(34px,6vw,56px)/1.05 "Archivo Black",Impact,sans-serif;margin:0 0 12px}
+h2{font:clamp(26px,3.5vw,36px)/1.1 "Archivo Black",Impact,sans-serif;margin:0 0 16px}
+.lead{font-size:18px;max-width:52ch;color:var(--pink);margin:0 0 24px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;gap:14px}
+label{display:grid;gap:4px;font-weight:600}
+.row{display:flex;justify-content:space-between;gap:8px}
+.row b{font:22px "VT323",monospace;color:var(--pink)}
+input[type=text]{font:16px Archivo,sans-serif;padding:12px;border-radius:10px;border:2px solid transparent;background:var(--card);color:#fff;min-height:44px}
+input[type=range]{width:100%;accent-color:#fff;min-height:32px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+button,.btn{font:600 16px Archivo,sans-serif;min-height:48px;padding:0 20px;border-radius:999px;border:2px solid #fff;background:#fff;color:#c8102e;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.ghost{background:transparent;color:#fff}
+.stage{position:sticky;top:16px}
+.rc{background:var(--paper);color:#1b1b1b;font:20px/1.25 "VT323",monospace;padding:28px 24px 40px;position:relative;filter:drop-shadow(0 18px 24px rgba(0,0,0,.35));transform:rotate(-1.2deg);
+-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%}
+.rc h3{font:28px/1 "Archivo Black",sans-serif;text-align:center;margin:0 0 4px;letter-spacing:-.5px}
+.rc .c{text-align:center}
+.rc hr{border:0;border-top:2px dashed #1b1b1b;margin:10px 0}
+.li{display:flex;justify-content:space-between;gap:10px}
+.li span:last-child{white-space:nowrap;text-align:right}
+.tot{font-size:30px}
+.bar{height:56px;margin:14px 0 4px;background:repeating-linear-gradient(90deg,#1b1b1b 0 var(--a),transparent var(--a) var(--b));background-size:100%}
+.sp{background:#1b1b1b;color:var(--paper);padding:4px 6px;text-align:center;margin-top:8px}
+.how{background:var(--paper);color:#1b1b1b}
+.how .lead{color:#6b0a1a}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.steps div{border-top:6px solid #c8102e;padding-top:12px}
+.steps b{font:22px "Archivo Black",sans-serif;display:block;margin-bottom:6px}
+dialog{border:0;border-radius:16px;padding:20px;max-width:min(440px,92vw);background:#1b1b1b;color:#fff}
+dialog img{width:100%;display:block;border-radius:6px;margin:12px 0}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+footer{font-size:14px;color:var(--pink)}
+footer a{color:#fff}
+@media(prefers-reduced-motion:reduce){.rc{transform:none}}
+</style>
+</head>
+<body>
+<section class="band">
+ <div class="wrap grid">
+  <div>
+   <h1>Quanto ti è costato il tuo 2026?</h1>
+   <p class="lead">Rispondi a 8 domande. Esce lo scontrino del tuo anno, pronto da salvare e da mandare agli amici.</p>
+   <form id="f">
+    <label>Il tuo nome<input type="text" id="nome" maxlength="24" value="Giulia" autocomplete="given-name"></label>
+    <div id="sl"></div>
+    <label>Il momento migliore dell'anno<input type="text" id="best" maxlength="40" value="Il viaggio in Puglia"></label>
+    <div class="btns">
+     <button type="button" id="save">Salva come immagine</button>
+     <button type="button" class="ghost" id="copy">Copia il testo</button>
+    </div>
+   </form>
+  </div>
+  <div class="stage"><div class="rc" id="rc"></div></div>
+ </div>
+</section>
+
+<section class="band how">
+ <div class="wrap">
+  <h2>Condividilo e sfida gli amici</h2>
+  <p class="lead">Ogni scontrino porta il link del sito: più persone lo condividono, più gente arriva.</p>
+  <div class="steps">
+   <div><b>Compila</b>Bastano 30 secondi. Nessuna registrazione, i dati restano sul tuo telefono.</div>
+   <div><b>Salva</b>Tieni premuto sull'immagine e salvala, oppure copia il testo.</div>
+   <div><b>Pubblica</b>Mettilo nelle storie Instagram, su TikTok o nel gruppo WhatsApp e tagga chi ha speso di più.</div>
+  </div>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap" id="ft">Lo scontrino è una stima per gioco, non un documento fiscale.</div></footer>
+
+<dialog id="dlg"><b>Tieni premuto sull'immagine per salvarla</b><img id="out" alt="Il tuo scontrino"><div class="btns"><button type="button" id="close">Chiudi</button></div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+{
+// === Impostazioni per guadagnare: modificale prima di pubblicare ===
+const CONFIG={
+ sito:'scontrinodelmioanno.it',          // il tuo dominio: compare su ogni scontrino condiviso
+ sponsor:'',                             // es. 'Offerto da Bar Centrale, via Roma 12' (spazio da vendere)
+ mance:'',                               // es. link Ko-fi o PayPal.me per le donazioni
+ anno:2026
+};
+const Q=[
+ ['caffe','Caffè al bar al giorno',0,6,2],
+ ['tel','Ore al telefono al giorno',0,12,4],
+ ['serie','Serie TV finite',0,40,9],
+ ['dieta','"Da lunedì dieta" detti',0,52,14],
+ ['vocali','Vocali di oltre 2 minuti a settimana',0,30,6],
+ ['delivery','Cene a domicilio al mese',0,20,4],
+ ['viaggi','Viaggi fatti',0,15,3],
+ ['sveglia','Sveglie rimandate al giorno',0,10,3]
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>n.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+const int=n=>Math.round(n).toLocaleString('it-IT');
+let saved={};try{saved=JSON.parse(localStorage.getItem('scontrino')||'{}')}catch(e){}
+$('sl').innerHTML=Q.map(([k,t,a,b,d])=>`<label for="${k}"><span class="row"><span>${t}</span><b id="${k}v"></b></span><input type="range" id="${k}" min="${a}" max="${b}" value="${saved[k]??d}"></label>`).join('');
+if(saved.nome!=null)$('nome').value=saved.nome;
+if(saved.best!=null)$('best').value=saved.best;
+const num=Math.floor(Math.random()*9000+1000);
+function v(k){return +$(k).value}
+function lines(){
+ const c=v('caffe')*365, h=v('tel')*365, del=v('delivery')*12;
+ const it=[
+  ['Caffè x'+int(c), '€ '+eur(c*1.3)],
+  ['Cene a domicilio x'+del, '€ '+eur(del*24)],
+  ['Ore al telefono x'+int(h), int(h/24)+' giorni'],
+  ['Serie TV x'+v('serie'), int(v('serie')*8)+' ore'],
+  ['Vocali infiniti x'+int(v('vocali')*52), int(v('vocali')*52*3)+' min'],
+  ['Diete rimandate x'+v('dieta'), '0 kg'],
+  ['Sveglie rimandate x'+int(v('sveglia')*365), int(v('sveglia')*365*9/60)+' ore'],
+  ['Viaggi x'+v('viaggi'), v('viaggi')?'impagabili':'da fare']
+ ];
+ return {it,tot:c*1.3+del*24};
+}
+function verdict(){
+ const t=v('tel'),d=v('dieta'),vi=v('viaggi');
+ if(t>=7)return 'Cliente fedele dello schermo';
+ if(d>=30)return 'Lunedì professionista';
+ if(vi>=6)return 'Valigia sempre pronta';
+ if(v('caffe')>=4)return 'Alimentato a caffeina';
+ return 'Anno in equilibrio';
+}
+function render(){
+ Q.forEach(([k])=>$(k+'v').textContent=$(k).value);
+ const {it,tot}=lines(), nome=$('nome').value.trim()||'Cliente', best=$('best').value.trim();
+ const d=new Date(), dt=d.toLocaleDateString('it-IT')+' '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+ const a=2+num%3, b=a+3+num%4;
+ $('rc').innerHTML=`<h3>IL MIO ${CONFIG.anno}</h3><div class="c">${esc(CONFIG.sito)}<br>Cliente: ${esc(nome)}</div><hr>
+ ${it.map(([l,p])=>`<div class="li"><span>${esc(l)}</span><span>${esc(p)}</span></div>`).join('')}
+ <hr><div class="li tot"><span>TOTALE</span><span>€ ${eur(tot)}</span></div>
+ <div class="li"><span>Pagato con</span><span>buoni propositi</span></div>
+ <div class="li"><span>Resto</span><span>un anno nuovo</span></div><hr>
+ ${best?`<div class="c">MOMENTO MIGLIORE<br>${esc(best)}</div><hr>`:''}
+ <div class="c">CATEGORIA: ${esc(verdict().toUpperCase())}</div>
+ <div class="bar" style="--a:${a}px;--b:${b}px"></div>
+ <div class="c">Scontrino n. ${num} · ${dt}<br>Fai il tuo su ${esc(CONFIG.sito)}</div>
+ ${CONFIG.sponsor?`<div class="sp">${esc(CONFIG.sponsor)}</div>`:''}`;
+ try{localStorage.setItem('scontrino',JSON.stringify(Object.fromEntries([...Q.map(([k])=>[k,v(k)]),['nome',$('nome').value],['best',$('best').value]])))}catch(e){}
+}
+$('f').addEventListener('input',render);
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('save').addEventListener('click',async()=>{
+ const btn=$('save');btn.textContent='Preparo l\'immagine…';
+ try{
+  const cv=await html2canvas($('rc'),{scale:2,backgroundColor:null});
+  $('out').src=cv.toDataURL('image/png');$('dlg').showModal();
+ }catch(e){btn.textContent='Non riesco, usa "Copia il testo"';setTimeout(()=>btn.textContent='Salva come immagine',2500);return}
+ btn.textContent='Salva come immagine';
+});
+$('close').addEventListener('click',()=>$('dlg').close());
+$('copy').addEventListener('click',async()=>{
+ const {it,tot}=lines();
+ const txt=`🧾 IL MIO ${CONFIG.anno}\n`+it.map(([l,p])=>`${l}: ${p}`).join('\n')+`\nTOTALE: € ${eur(tot)}\nCategoria: ${verdict()}\nFai il tuo su ${CONFIG.sito}`;
+ try{await navigator.clipboard.writeText(txt);$('copy').textContent='Copiato!'}catch(e){$('copy').textContent='Copia non permessa'}
+ setTimeout(()=>$('copy').textContent='Copia il testo',2000);
+});
+if(CONFIG.mance)$('ft').insertAdjacentHTML('beforeend',` · Ti è piaciuto? <a href="${esc(CONFIG.mance)}">Offrimi un caffè</a>`);
+render();
+}
+</script>
+</body>
+</html>
